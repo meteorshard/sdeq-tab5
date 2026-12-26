@@ -20,12 +20,19 @@
 #define CHART_W      1160
 #define CHART_H      590
 #define CHART_VISIBLE_POINTS 200
+#define CHART_MIN_VISIBLE_POINTS 40
+#define CHART_MAX_VISIBLE_POINTS (CHART_W + 1)  // 两端都可取值，每个样本独占一个横坐标
 #define MAX_POINTS   10000  // 约 5 分钟历史（按 32ms/点估算）
+
+#define LONG_PRESS_MS 500
+#define LONG_PRESS_MOVE_PX 14
+#define PINCH_DISTANCE_DEADZONE_PX 6
+#define PINCH_TOUCH_LOST_GRACE_MS 80
 
 #define RESUME_BTN_W 180
 #define RESUME_BTN_H 56
 #define RESUME_BTN_X (SCREEN_W - RESUME_BTN_W - 24)
-#define RESUME_BTN_Y (SCREEN_H - RESUME_BTN_H - 24)
+#define RESUME_BTN_Y 12
 
 // ── 颜色 ───────────────────────────────────────────────────
 #define COLOR_BG      0x000000UL
@@ -35,10 +42,16 @@
 #define COLOR_CURRENT 0xFFFF00UL
 #define COLOR_CALIB   0x00BFFFUL
 #define COLOR_PAUSED  0xFFA000UL
+#define COLOR_ERROR   0xFF6040UL
 #define COLOR_BUTTON  0x1E88E5UL
 
 // ── 时序 ───────────────────────────────────────────────────
 #define SENSOR_CONV_MS    32
+#define SENSOR_TIMEOUT_MS 500
+#define SENSOR_RETRY_MS   250
 #define CALIB_DURATION_MS 3000
+#define CALIB_MIN_SAMPLES ((CALIB_DURATION_MS / SENSOR_CONV_MS + 1) / 2)  // 至少一半的预期样本
 #define RUNNING_FRAME_MS  16
+#define DRAG_FRAME_MS     33  // 暂停后平移、长按取值
+#define PINCH_FRAME_MS    17  // 双指缩放
 #define CALIB_FRAME_MS    33

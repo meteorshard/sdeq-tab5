@@ -4,6 +4,7 @@
 
 namespace {
 
+bool s_bus_ready = false;
 bool s_converting = false;
 uint32_t s_trigger_ms = 0;
 
@@ -34,12 +35,13 @@ float readResultHardware() {
 } // namespace
 
 void PressureSensor::begin() {
-    Wire.begin(I2C_SDA, I2C_SCL, I2C_FREQ);
+    s_bus_ready = Wire.begin(I2C_SDA, I2C_SCL, I2C_FREQ);
     s_converting = false;
 }
 
 bool PressureSensor::startConversion() {
-    if (!triggerHardware()) {
+    if (!s_bus_ready) begin();
+    if (!s_bus_ready || !triggerHardware()) {
         s_converting = false;
         return false;
     }
