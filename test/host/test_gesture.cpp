@@ -2,7 +2,7 @@
 #include "gesture.h"
 
 namespace {
-using Action = PausedGesture::Action;
+using Action = Gesture::Action;
 using Point = m5gfx::touch_point_t;
 
 Point finger(int id, int x, int y = 330) {
@@ -12,8 +12,9 @@ Point finger(int id, int x, int y = 330) {
 struct Replay {
     m5gfx::LGFX_Device display;
     m5::Touch_Class touch{};
-    PausedGesture gesture;
+    Gesture gesture;
     ChartViewport view;
+    AppState state = STATE_PAUSED;
     uint32_t now = 100;
 
     Replay(int span = 200, int total = 2000) {
@@ -28,7 +29,7 @@ struct Replay {
         now += dt;
         display.points = points;
         touch.update(now);
-        return gesture.update(touch, now, view);
+        return gesture.update(touch, now, view, state);
     }
 };
 
@@ -109,7 +110,125 @@ void checkHoldAndDrag() {
     r.frame({finger(0, 1100, 32)});
     assert(r.frame({}) == Action::None);
     r.frame({finger(0, 1100, 32)});
-    assert(r.frame({}) == Action::Resume);
+    assert(r.frame({}) == Action::Primary);
+}
+
+void checkButtons() {
+    const Point primary = finger(0, Ui::Primary.x + 12, Ui::Primary.y + 12);
+    const Point latest = finger(0, Ui::Latest.x + 12, Ui::Latest.y + 12);
+    for (AppState state : {STATE_IDLE, STATE_RUNNING, STATE_PAUSED, STATE_CALIBRATION_FAILED,
+                           STATE_SENSOR_RECOVERED}) {
+        Replay r;
+        r.state = state;
+        assert(r.frame({primary}) == Action::Redraw);
+        assert(r.gesture.pressed() == Ui::Button::Primary);
+        assert(r.frame({primary}) == Action::None);
+        assert(r.frame({}) == Action::Primary && !r.gesture.active());
+        assert(r.frame({}) == Action::None);
+
+        r.frame({primary});
+        assert(r.frame({finger(0, Ui::Primary.x - 1, Ui::Primary.y + 12)}) == Action::Redraw);
+        assert(r.gesture.pressed() == Ui::Button::None);
+        r.frame({primary});
+        assert(r.frame({}) == Action::None);
+
+        r.frame({primary});
+        assert(r.frame({primary, finger(1, 500)}) == Action::Redraw);
+        r.frame({primary});
+        assert(r.frame({}) == Action::None);
+        assert(r.frame({finger(0, 500)}) == Action::None);
+        assert(r.frame({}) == Action::None);
+        if (state != STATE_PAUSED) {
+            assert(r.frame({latest}) == Action::None);
+            assert(r.frame({}) == Action::None && r.view.start() == 300);
+        }
+    }
+    for (AppState state : {STATE_CALIBRATING, STATE_PAUSING, STATE_SENSOR_OFFLINE}) {
+        Replay r;
+        r.state = state;
+        assert(r.frame({primary}) == Action::None);
+        assert(r.gesture.pressed() == Ui::Button::None);
+        assert(r.frame({}) == Action::None);
+    }
+
+    Replay r(60);
+    assert(r.frame({latest}) == Action::Redraw && r.gesture.pressed() == Ui::Button::Latest);
+    assert(r.view.span() == 60 && r.view.start() == 300);
+    assert(r.frame({}) == Action::Redraw);
+    assert(r.view.span() == CHART_VISIBLE_POINTS && r.view.start() == 2000 - CHART_VISIBLE_POINTS);
+    assert(!Ui::canJump(r.view) && r.frame({latest}) == Action::None);
+    assert(r.frame({}) == Action::None);
+    r.view.zoomAt(40, 1999, CHART_X + CHART_W);
+    assert(r.frame({latest}) == Action::Redraw);
+    assert(r.frame({primary}) == Action::Redraw);
+    assert(r.frame({}) == Action::None && r.view.span() == 40);
+    // 状态转换时清除按钮捕获，抬起时不能触发新状态的操作。
+    r.frame({primary});
+    r.gesture.reset();
+    r.state = STATE_SENSOR_RECOVERED;
+    assert(r.frame({primary}) == Action::None && r.frame({}) == Action::None);
+}
+
+void checkHistory() {
+    const int left = Ui::History.x;
+    const int right = left + Ui::History.w - 1;
+    const int y = Ui::History.y + 2;  // 整个轨道高度都能拖动
+    for (int span : {40, 200, CHART_MAX_VISIBLE_POINTS}) {
+        Replay r(span, MAX_POINTS);
+        const auto thumb = Ui::historyThumb(r.view);
+        const int grab = thumb.x + thumb.w - 1;
+        assert(r.frame({finger(0, grab, y)}) == Action::None);
+        assert(r.frame({finger(0, grab, y)}, LONG_PRESS_MS + 1) == Action::None);
+        assert(r.gesture.selectedIndex() == -1 && r.view.start() == 300);
+        assert(r.frame({finger(0, grab + 30, y)}) == Action::Redraw);
+        assert(Ui::historyThumb(r.view).x == thumb.x + 30);
+        assert(r.gesture.frameInterval() == DRAG_FRAME_MS);
+        assert(r.frame({finger(0, grab, y)}) == Action::Redraw && r.view.start() == 300);
+        assert(r.frame({finger(0, left, y)}) == Action::Redraw && r.view.start() == 0);
+        assert(r.frame({finger(0, right, y)}) == Action::Redraw);
+        assert(r.view.start() == MAX_POINTS - span && r.view.span() == span);
+        assert(r.frame({}) == Action::None && !r.gesture.active());
+
+        const int mid = left + Ui::History.w / 2;
+        assert(r.frame({finger(0, mid, y)}) == Action::Redraw);
+        const auto moved = Ui::historyThumb(r.view);
+        assert(moved.x + moved.w / 2 == mid);
+        r.frame({});
+        assert(r.frame({finger(0, left, y)}) == Action::Redraw && r.view.start() == 0);
+        r.frame({});
+        assert(r.frame({finger(0, right, y)}) == Action::Redraw && r.view.start() == MAX_POINTS - span);
+        r.frame({});
+    }
+
+    for (int total : {0, 1, 40, 200}) {
+        Replay r(200, total);
+        assert(r.frame({finger(0, left, y)}) == Action::None);
+        assert(r.frame({finger(0, right, y)}) == Action::None);
+        assert(r.frame({}) == Action::None && r.view.start() == 0);
+    }
+    // 仅一笔样本在窗口外时仍应能从末尾切换到开头。
+    Replay almostFull(CHART_MAX_VISIBLE_POINTS, CHART_MAX_VISIBLE_POINTS + 1);
+    assert(almostFull.view.start() == 1);
+    assert(almostFull.frame({finger(0, left, y)}) == Action::Redraw);
+    assert(almostFull.view.start() == 0);
+    almostFull.frame({});
+    assert(almostFull.frame({finger(0, right, y)}) == Action::Redraw);
+    assert(almostFull.view.start() == 1);
+
+    Replay r;
+    r.state = STATE_RUNNING;
+    assert(r.frame({finger(0, left, y)}) == Action::None && r.view.start() == 300);
+    r.frame({});
+    r.state = STATE_PAUSED;
+    r.frame({finger(0, left - 1, y)});
+    r.frame({finger(0, right, y)}, LONG_PRESS_MS + 1);
+    assert(r.gesture.selectedIndex() == -1 && r.view.start() == 300);
+    r.frame({});
+    r.frame({finger(0, left, y)});
+    r.frame({finger(0, 500), finger(1, 800)});
+    r.frame({finger(0, 200), finger(1, 1100)});
+    r.frame({finger(0, right, y)});
+    assert(r.frame({}) == Action::None && r.view.start() == 0 && r.view.span() == 200);
 }
 
 } // namespace
@@ -120,5 +239,7 @@ void testGesture() {
     for (int step : {1, 4, 5, 6, 7, 9, 10, 19, 30, 180}) checkPinch(step);
     checkLimits();
     checkHoldAndDrag();
-    puts("通过 两种抬指顺序、10 种缩放速度、触点交换与丢失、长按、拖动和继续记录");
+    checkButtons();
+    checkHistory();
+    puts("通过 两种抬指顺序、10 种缩放速度、触点交换与丢失、长按、拖动、按钮防误触和历史定位");
 }

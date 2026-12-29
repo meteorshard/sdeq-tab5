@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SDEQ - 相对压力记录仪</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#ffb13b",
+            "surface-container-lowest": "#0b0e11",
+            "surface-tint": "#2fd9f4",
+            "secondary-fixed-dim": "#ffb95f",
+            "on-tertiary-container": "#6e4600",
+            "on-secondary": "#472a00",
+            "surface-container-high": "#272a2e",
+            "surface-bright": "#37393d",
+            "on-error": "#690005",
+            "on-primary": "#00363e",
+            "on-surface": "#e1e2e7",
+            "on-primary-fixed": "#001f25",
+            "outline": "#859397",
+            "secondary-fixed": "#ffddb8",
+            "background": "#111417",
+            "error-container": "#93000a",
+            "tertiary-fixed": "#ffddb5",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#006877",
+            "on-tertiary-fixed-variant": "#643f00",
+            "inverse-on-surface": "#2e3134",
+            "on-background": "#e1e2e7",
+            "on-tertiary": "#462b00",
+            "surface-dim": "#111417",
+            "on-tertiary-fixed": "#2a1800",
+            "surface": "#111417",
+            "on-secondary-container": "#5b3800",
+            "on-surface-variant": "#bbc9cd",
+            "tertiary": "#ffd6a3",
+            "inverse-surface": "#e1e2e7",
+            "surface-variant": "#323538",
+            "surface-container-low": "#191c1f",
+            "surface-container-highest": "#323538",
+            "primary": "#8aebff",
+            "secondary-container": "#ee9800",
+            "on-primary-fixed-variant": "#004e5a",
+            "error": "#ffb4ab",
+            "on-primary-container": "#005763",
+            "secondary": "#ffb95f",
+            "on-secondary-fixed": "#2a1700",
+            "on-secondary-fixed-variant": "#653e00",
+            "primary-fixed-dim": "#2fd9f4",
+            "tertiary-fixed-dim": "#ffb957",
+            "outline-variant": "#3c494c",
+            "surface-container": "#1d2023",
+            "primary-fixed": "#a2eeff",
+            "primary-container": "#22d3ee"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "1.5rem",
+            "margin": "1rem",
+            "gutter": "0.75rem",
+            "space-md": "0.75rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "body-md": ["Noto Sans"],
+            "headline-md": ["Noto Sans"],
+            "title-md": ["Noto Sans"],
+            "headline-lg": ["Noto Sans"],
+            "display-lg-mobile": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "body-lg": ["Noto Sans"],
+            "display-lg": ["JetBrains Mono"],
+            "body-sm": ["Noto Sans"],
+            "title-lg": ["Noto Sans"],
+            "label-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<main class="w-[1280px] h-[720px] mx-auto bg-surface-container-lowest flex flex-col justify-between overflow-hidden">
+<header class="w-full h-[120px] px-margin bg-surface-container-low border-b border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<svg aria-hidden="true" class="w-8 h-8 text-primary-container shrink-0" fill="none" viewbox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 16H7L10.5 7L15.5 25L20.5 11L24 16H30" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" stroke-width="2.5"></path>
+</svg>
+<div class="flex flex-col">
+<div class="flex items-center gap-3">
+<span class="font-title-md text-title-md text-on-surface tracking-wider font-bold">SDEQ</span>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container-lowest border border-primary-container text-primary-container font-label-sm text-label-sm">准备就绪</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface mt-0.5">相对压力记录仪</h1>
+</div>
+</div>
+</div>
+<button class="w-[220px] h-[84px] rounded-lg bg-primary-container text-on-primary-fixed flex items-center justify-center gap-3 active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]">my_location</span>
+<span class="font-headline-md text-headline-md font-semibold">归零开始</span>
+</button>
+</header>
+<section class="flex-1 w-full flex flex-col items-center justify-center px-margin">
+<div class="flex flex-col items-center">
+<svg aria-hidden="true" class="w-[320px] h-[88px] text-outline" fill="none" viewbox="0 0 320 88" xmlns="http://www.w3.org/2000/svg">
+<line stroke="currentColor" stroke-width="1.5" x1="20" x2="300" y1="44" y2="44"></line>
+<line stroke="currentColor" stroke-width="1.5" x1="20" x2="20" y1="36" y2="52"></line>
+<line stroke="currentColor" stroke-width="1" x1="55" x2="55" y1="39" y2="49"></line>
+<line stroke="currentColor" stroke-width="1.5" x1="90" x2="90" y1="36" y2="52"></line>
+<line stroke="currentColor" stroke-width="1" x1="125" x2="125" y1="39" y2="49"></line>
+<line stroke="currentColor" stroke-width="1" x1="195" x2="195" y1="39" y2="49"></line>
+<line stroke="currentColor" stroke-width="1.5" x1="230" x2="230" y1="36" y2="52"></line>
+<line stroke="currentColor" stroke-width="1" x1="265" x2="265" y1="39" y2="49"></line>
+<line stroke="currentColor" stroke-width="1.5" x1="300" x2="300" y1="36" y2="52"></line>
+<line class="text-primary-container" stroke="currentColor" stroke-width="2" x1="160" x2="160" y1="14" y2="74"></line>
+<line class="text-primary-container" stroke="currentColor" stroke-width="2" x1="142" x2="178" y1="44" y2="44"></line>
+<circle class="text-primary-container" cx="160" cy="44" r="7" stroke="currentColor" stroke-width="1.5"></circle>
+</svg>
+<div class="mt-8 flex flex-col items-center gap-2 text-center">
+<p class="font-headline-lg text-headline-lg text-on-surface">请保持基准压力稳定</p>
+<p class="font-body-lg text-body-lg text-on-surface-variant">归零需要 3 秒，完成后自动记录</p>
+</div>
+</div>
+</section>
+<footer class="w-full h-[100px] px-margin bg-surface-container-low border-t border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center gap-3">
+<span class="font-body-md text-body-md text-on-surface-variant">传感器</span>
+<span class="font-label-lg text-label-lg text-on-surface">Grove I2C</span>
+</div>
+<div class="flex items-center">
+<span class="font-label-lg text-label-lg text-on-surface-variant">量程 0-400 hPa</span>
+</div>
+</footer>
+</main>
+</body></html>

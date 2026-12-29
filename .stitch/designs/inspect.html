@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=1280, initial-scale=1.0" name="viewport"/>
+<title>SDEQ — 相对压力记录仪</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#a2eeff",
+            "tertiary": "#ffd6a3",
+            "outline": "#859397",
+            "on-error": "#690005",
+            "surface-variant": "#323538",
+            "on-surface": "#e1e2e7",
+            "primary-container": "#22d3ee",
+            "on-background": "#e1e2e7",
+            "on-tertiary": "#462b00",
+            "surface-tint": "#2fd9f4",
+            "secondary": "#ffb95f",
+            "surface-dim": "#111417",
+            "on-tertiary-fixed": "#2a1800",
+            "on-secondary": "#472a00",
+            "surface-container-high": "#272a2e",
+            "on-primary-fixed": "#001f25",
+            "on-primary": "#00363e",
+            "tertiary-container": "#ffb13b",
+            "surface-bright": "#37393d",
+            "inverse-surface": "#e1e2e7",
+            "on-secondary-fixed-variant": "#653e00",
+            "on-surface-variant": "#bbc9cd",
+            "inverse-on-surface": "#2e3134",
+            "surface-container-highest": "#323538",
+            "surface-container": "#1d2023",
+            "on-secondary-container": "#5b3800",
+            "primary-fixed-dim": "#2fd9f4",
+            "secondary-fixed-dim": "#ffb95f",
+            "on-primary-fixed-variant": "#004e5a",
+            "on-secondary-fixed": "#2a1700",
+            "background": "#111417",
+            "on-primary-container": "#005763",
+            "primary": "#8aebff",
+            "secondary-fixed": "#ffddb8",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#006877",
+            "surface-container-low": "#191c1f",
+            "surface-container-lowest": "#0b0e11",
+            "on-tertiary-fixed-variant": "#643f00",
+            "tertiary-fixed-dim": "#ffb957",
+            "outline-variant": "#3c494c",
+            "error": "#ffb4ab",
+            "on-tertiary-container": "#6e4600",
+            "surface": "#111417",
+            "secondary-container": "#ee9800",
+            "error-container": "#93000a",
+            "tertiary-fixed": "#ffddb5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1rem",
+            "gutter": "0.75rem",
+            "margin": "1rem",
+            "space-xl": "1.5rem",
+            "space-md": "0.75rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-sm": ["JetBrains Mono"],
+            "title-md": ["Noto Sans"],
+            "headline-lg": ["Noto Sans"],
+            "display-lg-mobile": ["JetBrains Mono"],
+            "body-md": ["Noto Sans"],
+            "body-sm": ["Noto Sans"],
+            "title-lg": ["Noto Sans"],
+            "label-md": ["JetBrains Mono"],
+            "headline-md": ["Noto Sans"],
+            "body-lg": ["Noto Sans"],
+            "display-lg": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    html, body {
+      width: 1280px;
+      height: 720px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #0b0e11;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface w-[1280px] h-[720px] overflow-hidden relative">
+<!-- 1. INSTRUMENT HEADER (y=0 to 120px, full width 1280px) -->
+<header class="absolute top-0 left-0 w-[1280px] h-[120px] flex items-center justify-between px-[24px] border-b border-outline-variant/40">
+<!-- Left: Waveform symbol + SDEQ wordmark + Pause status -->
+<div class="flex flex-col justify-center">
+<div class="flex items-center gap-[10px]">
+<svg aria-hidden="true" fill="none" height="20" viewbox="0 0 28 20" width="28" xmlns="http://www.w3.org/2000/svg">
+<polyline points="1,12 6,12 9,4 13,17 17,2 21,14 23,10 27,10" stroke="#22D3EE" stroke-linecap="square" stroke-linejoin="miter" stroke-width="2"></polyline>
+</svg>
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-wider font-bold">SDEQ</span>
+</div>
+<div class="flex items-center gap-[6px] mt-[6px]">
+<span class="material-symbols-outlined text-[16px] leading-none text-secondary" style="font-variation-settings: 'FILL' 1;">pause</span>
+<span class="font-label-lg text-label-lg text-secondary font-medium">已暂停</span>
+</div>
+</div>
+<!-- Main Readout Group (starting around x=320px) -->
+<div class="absolute left-[320px] flex items-end gap-[72px]">
+<!-- Primary Selected Sample Readout -->
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant mb-[2px]">选中样本 #1368</span>
+<div class="flex items-baseline gap-[8px]">
+<span class="font-display-lg text-display-lg text-on-surface tabular-nums leading-none">62.45</span>
+<span class="font-title-md text-title-md text-on-surface-variant">hPa</span>
+</div>
+</div>
+<!-- Adjacent Comparison Group -->
+<div class="flex flex-col pb-[2px]">
+<span class="font-label-md text-label-md text-on-surface-variant mb-[4px]">窗口末值</span>
+<div class="flex items-baseline gap-[6px]">
+<span class="font-headline-lg text-headline-lg text-on-surface tabular-nums leading-none">41.86</span>
+<span class="font-body-md text-body-md text-on-surface-variant">hPa</span>
+</div>
+</div>
+</div>
+<!-- Far Right: Primary Touch Button (220x84px) -->
+<button class="w-[220px] h-[84px] bg-primary-container text-on-primary-fixed rounded-lg flex items-center justify-center gap-[10px] active:scale-[0.98] transition-transform duration-150 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[24px] leading-none" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="font-title-lg text-title-lg font-semibold">继续记录</span>
+</button>
+</header>
+<!-- 2. WAVEFORM VIEW (y=148 to 592px, x=0 to 1280px, plot x=100 to 1260px) -->
+<main class="absolute top-[148px] left-0 w-[1280px] h-[444px]">
+<svg class="block" fill="none" height="444" viewbox="0 0 1280 444" width="1280" xmlns="http://www.w3.org/2000/svg">
+<!-- Sparse Hairline Horizontal Gridlines (#1E2630) -->
+<line stroke="#1E2630" stroke-width="1" x1="100" x2="1260" y1="0.5" y2="0.5"></line>
+<line stroke="#1E2630" stroke-width="1" x1="100" x2="1260" y1="111" y2="111"></line>
+<line stroke="#1E2630" stroke-width="1" x1="100" x2="1260" y1="222" y2="222"></line>
+<line stroke="#1E2630" stroke-width="1" x1="100" x2="1260" y1="333" y2="333"></line>
+<!-- Distinct Zero Baseline at 0 -->
+<line stroke="#3c494c" stroke-width="1.5" x1="100" x2="1260" y1="443.5" y2="443.5"></line>
+<!-- Sparse Hairline Vertical Gridlines (#1E2630) -->
+<line stroke="#1E2630" stroke-width="1" x1="100.5" x2="100.5" y1="0" y2="444"></line>
+<line stroke="#1E2630" stroke-width="1" x1="332" x2="332" y1="0" y2="444"></line>
+<line stroke="#1E2630" stroke-width="1" x1="564" x2="564" y1="0" y2="444"></line>
+<line stroke="#1E2630" stroke-width="1" x1="796" x2="796" y1="0" y2="444"></line>
+<line stroke="#1E2630" stroke-width="1" x1="1028" x2="1028" y1="0" y2="444"></line>
+<line stroke="#1E2630" stroke-width="1" x1="1259.5" x2="1259.5" y1="0" y2="444"></line>
+<!-- Left Gutter Y-Axis Labels (x < 100px) -->
+<text fill="#859397" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="end" x="86" y="11">100</text>
+<text fill="#859397" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="end" x="86" y="115">75</text>
+<text fill="#859397" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="end" x="86" y="226">50</text>
+<text fill="#859397" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="end" x="86" y="337">25</text>
+<text fill="#bbc9cd" font-family="JetBrains Mono, monospace" font-size="11" font-weight="500" text-anchor="end" x="86" y="443">0</text>
+<!-- Continuous Piecewise-Linear Sensor Trace (#22D3EE) -->
+<!-- Passes through (738, 166.72) for 62.45 hPa and ends at (1260, 258.14) for 41.86 hPa -->
+<polyline fill="none" points="
+          100,368 114,364 128,351 142,324 156,282 170,224 184,168 198,128 212,114 226,126 240,158 254,198 268,244 282,292 296,334 310,362 324,374 338,370 352,356 366,330 380,290 394,236 408,180 422,134 436,102 450,94 464,112 478,148 492,192 506,242 520,292 534,332 548,358 562,368 576,362 590,344 604,312 618,268 632,216 646,164 660,124 674,104 688,108 702,124 716,144 730,159 738,166.72 752,188 766,228 780,276 794,320 808,352 822,368 836,366 850,348 864,316 878,270 892,214 906,158 920,114 934,88 948,84 962,104 976,142 990,192 1004,244 1018,296 1032,338 1046,364 1060,372 1074,364 1088,342 1102,306 1116,258 1130,204 1144,158 1158,128 1172,118 1186,128 1200,154 1214,186 1228,218 1242,242 1260,258.14
+        " stroke="#22D3EE" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polyline>
+<!-- Last Sample Solid Point at x=1260, 41.86 hPa -->
+<circle cx="1260" cy="258.14" fill="#22D3EE" r="4"></circle>
+<!-- Contrasting Vertical Dashed Cursor (#F59E0B) at 55% (x=738) -->
+<line stroke="#F59E0B" stroke-dasharray="5 4" stroke-width="1.5" x1="738" x2="738" y1="0" y2="444"></line>
+<!-- Hollow Ring at exact cursor-trace intersection (738, 166.72) -->
+<circle cx="738" cy="166.72" fill="#0B0E11" r="5.5" stroke="#F59E0B" stroke-width="2"></circle>
+</svg>
+</main>
+<!-- 3. HISTORY STRIP (y=620 to 720px, full width 1280px) -->
+<footer class="absolute top-[620px] left-0 w-[1280px] h-[100px] flex items-center justify-between px-[24px] border-t border-outline-variant/40">
+<!-- Left: Sample range & gesture hint -->
+<div class="flex flex-col justify-center w-[280px]">
+<span class="font-label-lg text-label-lg text-on-surface tabular-nums">样本 1259–1458 / 2000</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-[4px] whitespace-pre">拖动平移   双指缩放   长按查值</span>
+</div>
+<!-- Center: Wide Horizontal Scrub Track with 10% highlighted viewport interval -->
+<div class="flex-1 mx-[32px] flex items-center">
+<div class="relative w-full h-[14px] bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+<!-- 10% highlighted interval near the right (left: 63% to 73% corresponding to 1259-1458/2000) -->
+<div class="absolute top-0 bottom-0 left-[63%] w-[10%] bg-primary-container/30 border-x-2 border-primary-container"></div>
+</div>
+</div>
+<!-- Right: Secondary Outlined Touch Button (220x72px) -->
+<button class="w-[220px] h-[72px] bg-surface-container-low border border-outline-variant text-on-surface rounded-lg flex items-center justify-center gap-[8px] active:scale-[0.98] transition-transform duration-150 cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[20px] leading-none text-on-surface-variant">skip_next</span>
+<span class="font-title-md text-title-md font-medium">回到最新</span>
+</button>
+</footer>
+</body></html>

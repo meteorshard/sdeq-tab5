@@ -7,8 +7,10 @@
 
 static Measurement g_measurement;
 static ChartViewport g_view;
-static PausedGesture g_gesture;
+static Gesture g_gesture;
+static PressureRewards g_rewards;
 static bool g_frame_dirty = false;
+static bool g_frame_pending = false;  // 后台画布已画好，等待 Core 0 归还前台画布
 static uint32_t g_last_frame_ms = 0;
 static uint32_t g_frame_count = 0;
 static uint32_t g_fps_last_ms = 0;
@@ -31,17 +33,11 @@ static void taskPush(void*) {
     }
 }
 
-static void displayFrame(uint32_t now) {
-    // 按帧开始时间限速，绘制与等待上一帧推送的时间都包含在帧间隔内。
-    g_last_frame_ms = now;
-    const AppState state = g_measurement.state();
-    const int elapsed = state == STATE_CALIBRATING ? (int)g_measurement.calibrationElapsed(now) : 0;
-    ChartView::render(g_canvas[g_back], state, elapsed, g_measurement.data(), g_view,
-                      g_gesture.selectedIndex());
-    xSemaphoreTake(g_sem_push_done, portMAX_DELAY);
+static bool trySubmitFrame(uint32_t now) {
+    if (xSemaphoreTake(g_sem_push_done, 0) != pdTRUE) return false;
     std::swap(g_back, g_front);
     xSemaphoreGive(g_sem_render_done);
-    g_frame_dirty = false;
+    g_frame_pending = false;
 
     ++g_frame_count;
     const uint32_t interval = now - g_fps_last_ms;
@@ -50,17 +46,28 @@ static void displayFrame(uint32_t now) {
         g_frame_count = 0;
         g_fps_last_ms = now;
     }
+    return true;
+}
+
+static void displayFrame(uint32_t now) {
+    g_last_frame_ms = now;
+    const AppState state = g_measurement.state();
+    const int elapsed = state == STATE_CALIBRATING ? (int)g_measurement.calibrationElapsed(now) : 0;
+    ChartView::render(g_canvas[g_back], state, elapsed, g_measurement.data(), g_view,
+                      g_gesture.selectedIndex(), g_gesture.pressed(), g_rewards.frame());
+    g_frame_dirty = false;
+    g_frame_pending = true;
+    trySubmitFrame(now);
 }
 
 static void handleTouchInput(AppState state) {
-    if (state == STATE_PAUSED) {
-        const auto action = g_gesture.update(M5.Touch, millis(), g_view);
-        if (action == PausedGesture::Action::Resume) g_measurement.resume();
-        if (action == PausedGesture::Action::Redraw) g_frame_dirty = true;
-    } else if (M5.Touch.getDetail().wasPressed()) {
-        if (state == STATE_RUNNING) g_measurement.requestPause();
-        else g_measurement.startCalibration();
-    }
+    const auto action = g_gesture.update(M5.Touch, millis(), g_view, state);
+    if (action == Gesture::Action::None) return;
+    g_frame_dirty = true;
+    if (action != Gesture::Action::Primary) return;
+    if (state == STATE_RUNNING) g_measurement.requestPause();
+    else if (state == STATE_PAUSED) g_measurement.resume();
+    else g_measurement.startCalibration();
 }
 
 static uint32_t frameInterval(AppState state) {
@@ -89,7 +96,6 @@ void setup() {
             for (;;) delay(1000);
         }
         g_canvas[i].setRotation(1);  // 逻辑 1280 × 720
-        g_canvas[i].setTextSize(3);
     }
 
     g_sem_render_done = xSemaphoreCreateBinary();
@@ -116,11 +122,18 @@ void loop() {
     const bool appended = g_measurement.update();
     const AppState state = g_measurement.state();
 
+    // 暂停收尾也可能跨过阈值。按新样本判断，缓冲写满后 count 仍为定值。
+    if (appended) g_rewards.sample(g_measurement.data().last(), millis());
+    if (state != before) {
+        if (before == STATE_CALIBRATING && state == STATE_RUNNING) g_rewards.reset();
+        if (state == STATE_PAUSED) g_rewards.freeze();
+        g_gesture.reset();
+        g_frame_pending = false;  // 后台未提交的旧状态可直接被新状态覆盖。
+    }
     if (state == STATE_PAUSING) {
         vTaskDelay(1);  // 保留当前画面，等最后一个样本就绪再显示暂停状态。
         return;
     }
-    if (state != before) g_gesture.reset();
     if (state != before || appended) {
         g_view.followLatest(g_measurement.data().count());
         g_frame_dirty = true;
@@ -128,6 +141,11 @@ void loop() {
     if (state == STATE_CALIBRATING) g_frame_dirty = true;
 
     const uint32_t now = millis();
+    // 推送繁忙时保留画好的帧和后续变化，下一轮继续处理触摸与采样。
+    if (g_frame_pending && !trySubmitFrame(now)) {
+        vTaskDelay(1);
+        return;
+    }
     if (g_frame_dirty && (state != before || now - g_last_frame_ms >= frameInterval(state))) {
         displayFrame(now);
     } else {

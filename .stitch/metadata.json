@@ -1,0 +1,28 @@
+{
+  "projectId": "11839230657391642000",
+  "title": "SDEQ Tab5 · 气压记录仪",
+  "designSystem": {
+    "name": "assets/9a5001bdd5fd412f8319245b2cf2479c",
+    "displayName": "SDEQ Precision Oscilloscope"
+  },
+  "screens": [
+    {
+      "id": "45f526eed01b4168a056191288e6780f",
+      "title": "SDEQ 暂停样本检视 (1280×720)",
+      "deviceType": "DESKTOP",
+      "slug": "inspect"
+    },
+    {
+      "id": "01f65eaffa484089857464c295429886",
+      "title": "SDEQ 正在记录 (1280×720)",
+      "deviceType": "DESKTOP",
+      "slug": "recording"
+    },
+    {
+      "id": "f56e2462a6954edb8904efc7198daf1c",
+      "title": "SDEQ 准备就绪 (1280×720)",
+      "deviceType": "DESKTOP",
+      "slug": "ready"
+    }
+  ]
+}

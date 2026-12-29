@@ -23,11 +23,15 @@ void ChartViewport::followLatest(int total) {
     start_ = total_ - span_;
 }
 
-bool ChartViewport::panFrom(int initial_start, int dx) {
-    const int next = std::clamp(initial_start - slotsForPixels(dx, span_), 0, total_ - span_);
+bool ChartViewport::seek(int start) {
+    const int next = std::clamp(start, 0, total_ - span_);
     if (start_ == next) return false;
     start_ = next;
     return true;
+}
+
+bool ChartViewport::panFrom(int initial_start, int dx) {
+    return seek(initial_start - slotsForPixels(dx, span_));
 }
 
 bool ChartViewport::zoomAt(int requested_span, int anchor_index, int midpoint_x) {
@@ -41,28 +45,31 @@ bool ChartViewport::zoomAt(int requested_span, int anchor_index, int midpoint_x)
     return true;
 }
 
-int ChartViewport::xForSlot(int slot) const {
-    if (span_ <= 1) return CHART_X + CHART_W;
+int ChartViewport::xForSlot(int slot, int width) const {
+    if (span_ <= 1) return CHART_X + width;
     slot = std::clamp(slot, 0, span_ - 1);
-    return CHART_X + (slot * CHART_W + (span_ - 1) / 2) / (span_ - 1);
+    return CHART_X + (slot * width + (span_ - 1) / 2) / (span_ - 1);
 }
 
 int ChartViewport::indexAtX(int x) const {
     return span_ ? start_ + slotForX(x, span_) : -1;
 }
 
-ChartScale ChartViewport::scale(const ChartData& data) const {
+ChartScale ChartViewport::scale(const ChartData& data, int headroom) const {
     // 零点始终在坐标范围内，最小纵向跨度为 100 hPa。
     float low = 0.0f;
-    float high = 0.0f;
+    float peak = span_ ? data.at(start_) : 0.0f;
     for (int i = 0; i < span_; ++i) {
         const float sample = data.at(start_ + i);
         low = std::min(low, sample);
-        high = std::max(high, sample);
+        peak = std::max(peak, sample);
     }
     const int minimum = (int)floorf(low);
-    const int maximum = std::max((int)ceilf(high), minimum + 100);
-    return {minimum, maximum, (float)CHART_H / (maximum - minimum)};
+    // 实时图在峰值上方留出动画空间，网格和每个样本始终使用同一比例。
+    const int usable = CHART_H - std::clamp(headroom, 0, CHART_H - 1);
+    const float range = std::max(100.f, peak - minimum);
+    const int maximum = std::max(0, minimum + (int)ceilf(range * CHART_H / usable));
+    return {minimum, maximum, (float)CHART_H / (maximum - minimum), peak};
 }
 
 int ChartScale::yForValue(float value) const {
